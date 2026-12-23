@@ -1,5 +1,6 @@
 import express from 'express';
 import http from 'http';
+import { fileURLToPath } from 'node:url';
 import {Server} from 'socket.io';
 import {YSocketIO} from 'y-socket.io/dist/server';
 
@@ -10,7 +11,7 @@ const server = http.createServer(app);
 
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
-app.use(express.static("public"));
+app.use(express.static(fileURLToPath(new URL('./public/', import.meta.url))));
 
 const io = new Server(server,{
     cors:{
@@ -36,6 +37,7 @@ app.get('/health',(req,res)=>{
     })
 })
 
-server.listen(3000,()=>{
-    console.log("Server is running on Port 3000");
+const port = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
+server.listen(port,()=>{
+    console.log(`Server is running on Port ${server.address().port}`);
 })
