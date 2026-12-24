@@ -8,7 +8,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/socket.io': {
-        target: 'http://127.0.0.1:3000',
+        // Keep the normal dev port, but allow isolated backend instances.
+        target: `http://127.0.0.1:${process.env.EDITOR_BACKEND_PORT ?? '3000'}`,
         ws: true,
       },
     },
