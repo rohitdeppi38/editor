@@ -20,7 +20,7 @@ test('Vite proxies collaboration HTTP requests and WebSocket updates', { timeout
   const repository = fileURLToPath(new URL('../../', import.meta.url))
   const backend = spawn(process.execPath, ['Backend/server.js'], {
     cwd: repository,
-    env: { ...process.env, PORT: '3000' },
+    env: { ...process.env, PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   t.after(async () => {
@@ -33,9 +33,17 @@ test('Vite proxies collaboration HTTP requests and WebSocket updates', { timeout
   let backendOutput = ''
   backend.stdout.on('data', (chunk) => { backendOutput += chunk })
   backend.stderr.on('data', (chunk) => { backendOutput += chunk })
-  await until(() => backendOutput.includes('Server is running on Port 3000') || backend.exitCode !== null,
+  const startup = /Server is running on Port (\d+)/
+  await until(() => startup.test(backendOutput) || backend.exitCode !== null,
     'Backend did not start')
-  assert.match(backendOutput, /Server is running on Port 3000/)
+  const match = backendOutput.match(startup)
+  assert.ok(match, backendOutput)
+  const previousPort = process.env.EDITOR_BACKEND_PORT
+  process.env.EDITOR_BACKEND_PORT = match[1]
+  t.after(() => {
+    if (previousPort === undefined) delete process.env.EDITOR_BACKEND_PORT
+    else process.env.EDITOR_BACKEND_PORT = previousPort
+  })
 
   const vite = await createServer({
     server: { host: '127.0.0.1', port: 0, strictPort: true },
