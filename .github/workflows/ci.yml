@@ -31,3 +31,9 @@ jobs:
         run: npm --prefix frontend test
       - name: Build frontend
         run: npm --prefix frontend run build
+      - name: Verify checked-in frontend build
+        run: |
+          if ! diff -qr frontend/dist Backend/public; then
+            echo "Backend/public is out of date. Rebuild frontend and sync the generated files." >&2
+            exit 1
+          fi
