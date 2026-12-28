@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import './App.css';
 import { downloadCode } from './download.js';
+import { normalizeUsername, usernameFromSearch } from './username.js';
 
 import { Editor } from '@monaco-editor/react';
 import { MonacoBinding } from 'y-monaco';
@@ -11,7 +12,7 @@ function App() {
   const [editor, setEditor] = useState(null);
 
   const [username, setUsername] = useState(() => {
-    return new URLSearchParams(window.location.search).get('username') || '';
+    return usernameFromSearch(window.location.search);
   });
 
   const [users, setUsers] = useState([]);
@@ -26,7 +27,7 @@ function App() {
   const handleJoin = (e) => {
     e.preventDefault();
 
-    const name = e.target.username.value.trim();
+    const name = normalizeUsername(e.target.username.value);
 
     if (!name) return;
 
