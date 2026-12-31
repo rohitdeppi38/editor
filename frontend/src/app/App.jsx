@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import './App.css';
+import { downloadCode } from './download.js';
+import { normalizeUsername, usernameFromSearch } from './username.js';
 
 import { Editor } from '@monaco-editor/react';
 import { MonacoBinding } from 'y-monaco';
@@ -10,7 +12,7 @@ function App() {
   const [editor, setEditor] = useState(null);
 
   const [username, setUsername] = useState(() => {
-    return new URLSearchParams(window.location.search).get('username') || '';
+    return usernameFromSearch(window.location.search);
   });
 
   const [users, setUsers] = useState([]);
@@ -25,7 +27,7 @@ function App() {
   const handleJoin = (e) => {
     e.preventDefault();
 
-    const name = e.target.username.value.trim();
+    const name = normalizeUsername(e.target.username.value);
 
     if (!name) return;
 
@@ -151,14 +153,27 @@ function App() {
         </ul>
       </aside>
 
-      <section className="h-full w-[60%] bg-neutral-800 rounded-lg overflow-hidden">
-        <Editor
-          height="100%"
-          defaultLanguage="javascript"
-          defaultValue="// some comment"
-          theme="vs-dark"
-          onMount={handleMount}
-        />
+      <section className="h-full w-[60%] bg-neutral-800 rounded-lg overflow-hidden flex flex-col">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 bg-gray-800 text-white">
+          <span className="font-semibold">Shared code</span>
+          <button
+            type="button"
+            disabled={!editor}
+            onClick={() => downloadCode(editor.getValue())}
+            className="rounded-md bg-amber-50 px-3 py-2 text-sm font-medium text-black disabled:opacity-50"
+          >
+            Download .js
+          </button>
+        </div>
+        <div className="min-h-0 flex-1">
+          <Editor
+            height="100%"
+            defaultLanguage="javascript"
+            defaultValue="// some comment"
+            theme="vs-dark"
+            onMount={handleMount}
+          />
+        </div>
       </section>
     </main>
   );
