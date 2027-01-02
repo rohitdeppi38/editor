@@ -25,6 +25,8 @@ jobs:
         run: npm --prefix Backend ci
       - name: Install frontend dependencies
         run: npm --prefix frontend ci
+      - name: Lint frontend
+        run: npm --prefix frontend run lint
       - name: Test backend
         run: npm --prefix Backend test
       - name: Test frontend
